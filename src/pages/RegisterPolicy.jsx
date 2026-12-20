@@ -25,6 +25,7 @@ import WalletButton from '../components/WalletButton';
 import { usePolicyStore } from '../stores/policyStore';
 import { useWalletStore } from '../stores/walletStore';
 import { calculatePremium, formatINR, generateMockRisk } from '../utils/helpers';
+import { auth } from '../config/firebase';
 import { useAuth } from '../context/AuthContext';
 import { 
   updateFarmerProfile, 
@@ -223,7 +224,7 @@ export default function RegisterPolicy() {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': 'Bearer insurechain-api-key-2026'
+              'Authorization': `Bearer ${await auth.currentUser?.getIdToken()}`
             },
             body: JSON.stringify({
               email: registrationData.email,

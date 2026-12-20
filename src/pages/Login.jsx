@@ -77,7 +77,7 @@ export default function Login() {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': 'Bearer insurechain-api-key-2026'
+              'Authorization': `Bearer ${await auth.currentUser?.getIdToken()}`
             },
             body: JSON.stringify({ email })
           });

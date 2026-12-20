@@ -715,7 +715,7 @@ export default function AdminDashboard() {
                                       </span>
                                     </div>
                                     <p className="text-[9px] font-bold text-slate-500">
-                                      {isOnChain ? 'Sepolia Testnet transaction receipt' : 'Secure Firestore document entry'}
+                                      {isOnChain ? 'Blockchain transaction receipt (test network)' : 'Secure Firestore document entry'}
                                     </p>
                                   </div>
 
@@ -777,7 +777,7 @@ export default function AdminDashboard() {
                                     </div>
                                     <pre className="whitespace-pre-wrap select-all">
                                       {JSON.stringify(log.metadata || {
-                                        environment: isOnChain ? 'Ethereum Sepolia Testnet' : 'Firestore Production Off-Chain',
+                                        environment: isOnChain ? 'Ethereum test network' : 'Firestore Production Off-Chain',
                                         method: isOnChain ? 'PayoutVault.refundPremium' : 'Firestore DB State Sync',
                                         actor: log.adminUid || 'admin-123',
                                         actionType: log.action,

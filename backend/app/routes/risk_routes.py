@@ -13,6 +13,32 @@ risk_bp = Blueprint('risk', __name__)
 BASE_RATE_INR = 500
 COVERAGE_MULTIPLIERS = {0: 0, 1: 1.0, 2: 1.3, 3: 1.5, 4: 1.8, 5: 2.0, 6: 2.2, 7: 2.4, 8: 2.6}
 
+def _plain(value):
+    """Turn NumPy numbers into normal Python numbers, so Flask can send them."""
+    if isinstance(value, dict):
+        return {k: _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    return value.item() if hasattr(value, 'item') else value
+
+def _sign_in_error(uid=None):
+    """Check the Firebase sign-in token. Returns an error answer, or None when all is fine."""
+    from app.services.firebase_init import get_db
+    if not get_db():
+        return jsonify({"error": "Firebase not connected"}), 503
+
+    from firebase_admin import auth
+    scheme, _, token = request.headers.get('Authorization', '').partition(' ')
+    if scheme.lower() != 'bearer' or not token:
+        return jsonify({"error": "Please sign in first"}), 401
+    try:
+        signed_in_uid = auth.verify_id_token(token).get('uid')
+    except Exception:
+        return jsonify({"error": "Your sign-in is not valid"}), 401
+    if uid is not None and signed_in_uid != uid:
+        return jsonify({"error": "You can only delete your own account"}), 403
+    return None
+
 def _fetch_eth_inr_price():
     try:
         resp = http_requests.get(
@@ -28,6 +54,10 @@ from app.services.alert_service import send_email
 
 @risk_bp.route('/api/send-welcome-email', methods=['POST'])
 def send_welcome_email():
+    denied = _sign_in_error()
+    if denied:
+        return denied
+
     try:
         data = request.get_json()
         if not data:
@@ -106,10 +136,15 @@ def send_welcome_email():
 
 @risk_bp.route('/api/delete-farmer/<uid>', methods=['DELETE'])
 def delete_farmer(uid):
-    """HACKATHON FIX: Force delete a farmer profile bypassing client-side Firestore rules."""
+    """Delete a farmer. Only the signed-in farmer can delete their own account."""
+    denied = _sign_in_error(uid)
+    if denied:
+        return denied
+
     try:
-        from firebase_admin import firestore, auth
-        db = firestore.client()
+        from firebase_admin import auth
+        from app.services.firebase_init import get_db
+        db = get_db()
         # Delete from Firestore
         db.collection('farmers').document(uid).delete()
         
@@ -169,11 +204,7 @@ def get_district_risk(district):
         
         result = compute_district_risk_score(district, float(lat), float(lon))
         
-        # Fix int64 JSON serialization error
-        if 'riskScore' in result and hasattr(result['riskScore'], 'item'):
-            result['riskScore'] = result['riskScore'].item()
-            
-        return jsonify(result), 200
+        return jsonify(_plain(result)), 200
 
     except Exception as e:
         logger.error(f"Error in get_district_risk: {e}")
@@ -216,6 +247,10 @@ def calculate_premium():
 
 @risk_bp.route('/api/send-policy-email', methods=['POST'])
 def send_policy_email():
+    denied = _sign_in_error()
+    if denied:
+        return denied
+
     try:
         data = request.get_json()
         if not data:

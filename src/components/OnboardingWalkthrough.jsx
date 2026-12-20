@@ -26,7 +26,7 @@ const TOUR_STEPS = [
   {
     targetId: 'walkthrough-wallet-btn',
     title: 'Connect your wallet',
-    description: 'Connect your MetaMask wallet on Sepolia testnet to pay premiums and receive payouts directly to your wallet address.',
+    description: 'Connect your MetaMask wallet on the test network to pay premiums and receive payouts directly to your wallet address.',
     placement: 'right'
   }
 ];

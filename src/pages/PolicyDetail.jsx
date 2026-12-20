@@ -28,14 +28,14 @@ import {
   getOracleFulfillments,
   getContracts
 } from '../services/contractService';
-import { getPolicyById, getAlertsByPolicy } from '../services/firestoreService';
+import { getPolicyById, getAlertsByPolicy, updatePolicyStatus } from '../services/firestoreService';
 import { BrowserProvider, ethers } from 'ethers';
 import { useState, useEffect } from 'react';
 import { downloadPolicyCertificate } from '../utils/certificate';
 
 export default function PolicyDetail() {
   const { id } = useParams();
-  const { isConnected, address } = useWalletStore();
+  const { isConnected, address, networkName } = useWalletStore();
   
   const [policy, setPolicy] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -126,7 +126,7 @@ export default function PolicyDetail() {
                 contractsInstance.PolicyRegistry.queryFilter(contractsInstance.PolicyRegistry.filters.PolicyRegistered(), fromBlock, 'latest').catch(() => []),
                 contractsInstance.TriggerOracle.queryFilter(contractsInstance.TriggerOracle.filters.TriggerRequested(), fromBlock, 'latest').catch(() => []),
                 contractsInstance.TriggerOracle.queryFilter(contractsInstance.TriggerOracle.filters.TriggerFulfilled(), fromBlock, 'latest').catch(() => []),
-                contractsInstance.PayoutVault.queryFilter(contractsInstance.PayoutVault.filters.PayoutExecuted(), fromBlock, 'latest').catch(() => []),
+                contractsInstance.TriggerOracle.queryFilter(contractsInstance.TriggerOracle.filters.PayoutInitiated(), fromBlock, 'latest').catch(() => []),
                 getAlertsByPolicy(fetchedPolicy.policyId)
               ]);
 
@@ -193,7 +193,7 @@ export default function PolicyDetail() {
               }
 
               // Phase 5 & 6: Payout Executed
-              const payEvent = payEvents.find(e => e.args.farmer.toLowerCase() === fetchedPolicy.walletAddress?.toLowerCase());
+              const payEvent = payEvents.find(e => e.args.policyId === fetchedPolicy.policyId);
               if (payEvent) {
                 let blockTime = new Date();
                 try {
@@ -353,7 +353,13 @@ export default function PolicyDetail() {
       setIsTriggering(true);
       const provider = new BrowserProvider(window.ethereum);
       const signer = await provider.getSigner();
-      await manualTriggerForTesting(signer, policy.policyId || policy.id, triggerType);
+      const txHash = await manualTriggerForTesting(signer, policy.policyId || policy.id, triggerType);
+      try {
+        // The payout is done on the blockchain. Keep the saved status the same.
+        await updatePolicyStatus(policy.id, 'PaidOut', txHash);
+      } catch (statusErr) {
+        console.warn("Payout done, but the saved status was not updated:", statusErr);
+      }
       alert("Manual trigger executed successfully on-chain!");
       window.location.reload();
     } catch (e) {
@@ -765,7 +771,7 @@ export default function PolicyDetail() {
                   <div>
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Blockchain Network</p>
                     <p className="text-sm font-bold text-white flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sepolia Testnet
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> {networkName || 'Not connected'}
                     </p>
                   </div>
                   <div>
@@ -778,7 +784,7 @@ export default function PolicyDetail() {
                       <p className="text-xl font-black text-white">{vaultBalance ? Number(vaultBalance).toFixed(4) : "0.0000"} ETH</p>
                       <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-[9px] font-bold text-emerald-400 border border-emerald-500/30">Live</span>
                     </div>
-                    <p className="text-[10px] text-slate-500 mt-1">Real-time balance of the InsureChain PayoutVault smart contract on Sepolia.</p>
+                    <p className="text-[10px] text-slate-500 mt-1">Real-time balance of the InsureChain PayoutVault smart contract.</p>
                   </div>
                 </div>
               </div>

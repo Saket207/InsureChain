@@ -70,5 +70,21 @@ describe("InsureChain Contracts", function () {
       const finalFarmerBalance = await ethers.provider.getBalance(farmer.address);
       expect(finalFarmerBalance).to.be.gt(initialFarmerBalance);
     });
+
+    it("Should link a payout to one policy, even when a farmer has two", async function () {
+      const coverage = ethers.parseEther("1.0");
+      for (const id of ["INS-1", "INS-2"]) {
+        await policyRegistry.connect(farmer).registerPolicy(
+          id, "Nagpur", "Kharif", ["drought"], coverage, { value: ethers.parseEther("0.1") }
+        );
+      }
+      await owner.sendTransaction({ to: await payoutVault.getAddress(), value: ethers.parseEther("3.0") });
+      await (await triggerOracle.manualTrigger("INS-1", "drought")).wait();
+
+      // The policy page reads the payout history in this way.
+      const payouts = await triggerOracle.queryFilter(triggerOracle.filters.PayoutInitiated());
+      expect(payouts.some(e => e.args.policyId === "INS-1")).to.equal(true);
+      expect(payouts.some(e => e.args.policyId === "INS-2")).to.equal(false);
+    });
   });
 });

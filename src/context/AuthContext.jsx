@@ -106,11 +106,11 @@ export function AuthProvider({ children }) {
           const resp = await fetch(`http://127.0.0.1:5000/api/delete-farmer/${currentUser.uid}`, {
             method: 'DELETE',
             headers: {
-              'Authorization': 'Bearer insurechain-api-key-2026'
+              'Authorization': `Bearer ${await currentUser.getIdToken()}`
             }
           });
           if (!resp.ok) {
-             console.warn("Backend deletion returned non-OK status");
+             throw new Error("Backend deletion returned " + resp.status);
           }
         } catch (apiErr) {
           console.warn("Backend deletion failed, falling back to client-side:", apiErr);

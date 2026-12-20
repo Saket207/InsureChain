@@ -503,7 +503,7 @@ export default function Landing() {
               © 2026 InsureChain. This is a testnet pilot — no real funds involved.
             </p>
             <div className="flex items-center gap-6 text-sm">
-              <span className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-emerald-500 pulse-emerald" /> Sepolia Testnet</span>
+              <span className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-emerald-500 pulse-emerald" /> Test network</span>
               <span className="text-slate-600">|</span>
               <span>v1.0.0-beta</span>
             </div>

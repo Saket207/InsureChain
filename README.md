@@ -224,7 +224,7 @@ InsureChain/
 │   ├── app/routes/             Weather, risk, price and trigger checks
 │   ├── ml/                     Training code and saved models
 │   ├── data/                   Weather data from NASA
-│   └── tests/                  56 tests
+│   └── tests/                  63 tests
 ├── contracts/                  Three smart contracts
 ├── scripts/deploy.js           Puts the contracts on the blockchain
 ├── chainlink-adapter/          The bridge for Chainlink, with 6 tests
@@ -409,7 +409,7 @@ It opens on port 8080. To use it with a real Chainlink node, see [`job-spec.toml
 
 | What is tested | Command | Result |
 |---|---|:---:|
-| Server: weather, risk, models, prices and routes | `cd backend` then `python -m pytest` | ✅ 56 passed |
+| Server: weather, risk, models, prices and routes | `cd backend` then `python -m pytest` | ✅ 63 passed |
 | Chainlink adapter | `cd chainlink-adapter` then `npm test` | ✅ 6 passed |
 | Contracts: buy a policy, trigger it, get paid | `npx hardhat test` | ✅ 1 passed |
 
@@ -421,15 +421,13 @@ All **63 tests** passed on 20 December 2026.
 
 We want this page to be honest, so here is what is not finished:
 
-- **No real money.** Everything runs on a local test network. Some pages still say "Sepolia", but the demo doesn't use it.
+- **No real money.** Everything runs on a local test network.
 - **No live Chainlink node.** The adapter works and has tests, but nobody runs a node for this project. So an admin starts the payout in the demo.
 - **Two buttons for a payout.** The blue **Execute On-Chain** button uses the real contract. The green **Trigger Payout** button is only a simulation.
 - **Heatwave and frost can't be trusted yet.** There were no such days in the training data, so these two models never saw an example.
 - **The drought model can be too strict in dry months.** In winter, little rain is normal, but the app can still show a high drought number.
 - **Plant health is simulated** when there is no Planet or Sentinel key.
-- **The status is saved in two places.** After a payout on the blockchain, the label in Firebase can still say "Active".
-- **The payout history can show an older payout.** The page looks for the wallet, not for the policy number. So a farmer with two payouts can see the wrong one.
-- **Not ready for the internet.** The admin button uses a demo password, and some server routes have no login check.
+- **Not ready for the internet.** The admin button uses a demo password, and the payout simulation has no login check. Emails and deleting an account do need a sign-in.
 - **There is no live website yet.** You can run it on your computer.
 
 ### What we would do next
@@ -437,7 +435,7 @@ We want this page to be honest, so here is what is not finished:
 1. Run a Chainlink node, so payouts start without an admin.
 2. Compare the rain with the normal rain of the same month.
 3. Add hot and cold regions to the training data.
-4. Protect the admin account and all server routes.
+4. Protect the admin account and the payout simulation.
 
 <br>
 

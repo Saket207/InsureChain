@@ -118,7 +118,7 @@ export const downloadPolicyCertificate = (policy) => {
   doc.setFont('Helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(16, 185, 129); // emerald-500
-  doc.text('Verified on Ethereum Sepolia Testnet.', 105, y, { align: 'center' });
+  doc.text('Saved on an Ethereum test network.', 105, y, { align: 'center' });
 
   // Verification Graphic
   y += 8;

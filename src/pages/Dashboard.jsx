@@ -585,7 +585,7 @@ export default function Dashboard() {
            <div className="w-px h-10 bg-slate-300" />
            <div className="text-center px-4">
               <p className="text-xs font-black text-slate-800 uppercase tracking-widest">Network</p>
-              <p className="text-xl font-black text-slate-850">{networkName || 'Sepolia'}</p>
+              <p className="text-xl font-black text-slate-850">{networkName || 'Not connected'}</p>
            </div>
          </div>
        </motion.div>

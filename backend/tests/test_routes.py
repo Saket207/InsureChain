@@ -119,3 +119,48 @@ class TestWeatherRoutes:
     def test_weather_invalid_district(self, client):
         response = client.get('/api/weather/nonexistent')
         assert response.status_code == 404
+
+
+class TestDeleteFarmerRoute:
+    """An account can be deleted only by its owner."""
+
+    URL = '/api/delete-farmer/farmer-1'
+    HEADERS = {'Authorization': 'Bearer token'}
+
+    def test_needs_sign_in(self, client):
+        with patch('app.services.firebase_init.get_db', return_value=MagicMock()) as db:
+            assert client.delete(self.URL).status_code == 401
+            db.return_value.collection.assert_not_called()
+
+    def test_rejects_bad_token(self, client):
+        with patch('app.services.firebase_init.get_db', return_value=MagicMock()), \
+             patch('firebase_admin.auth.verify_id_token', side_effect=ValueError('bad')):
+            assert client.delete(self.URL, headers=self.HEADERS).status_code == 401
+
+    def test_rejects_other_farmer(self, client):
+        with patch('app.services.firebase_init.get_db', return_value=MagicMock()) as db, \
+             patch('firebase_admin.auth.verify_id_token', return_value={'uid': 'farmer-2'}):
+            assert client.delete(self.URL, headers=self.HEADERS).status_code == 403
+            db.return_value.collection.assert_not_called()
+
+    def test_owner_can_delete(self, client):
+        with patch('app.services.firebase_init.get_db', return_value=MagicMock()), \
+             patch('firebase_admin.auth.delete_user') as gone, \
+             patch('firebase_admin.auth.verify_id_token', return_value={'uid': 'farmer-1'}):
+            assert client.delete(self.URL, headers=self.HEADERS).status_code == 200
+            gone.assert_called_once_with('farmer-1')
+
+
+@pytest.mark.parametrize('url', ['/api/send-welcome-email', '/api/send-policy-email'])
+def test_emails_need_sign_in(client, url):
+    with patch('app.services.firebase_init.get_db', return_value=MagicMock()):
+        assert client.post(url, json={'email': 'a@example.com'}).status_code == 401
+
+
+def test_risk_score_with_coordinates_returns_json(client):
+    import numpy as np
+    score = {'riskScore': np.int64(54), 'transparency': {'x': np.float64(1.5)}, 'parts': [np.int64(2)]}
+    with patch('ml.risk_model.risk_scorer.compute_district_risk_score', return_value=score):
+        response = client.get('/api/risk-scores/nagpur?lat=21.1&lon=79.0')
+    assert response.status_code == 200
+    assert response.get_json() == {'riskScore': 54, 'transparency': {'x': 1.5}, 'parts': [2]}
