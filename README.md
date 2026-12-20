@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="docs/demo.mp4"><img src="docs/images/banner.webp" alt="InsureChain: crop insurance that pays by itself. The government dashboard with one active policy." width="100%"></a>
+<a href="https://cdn.jsdelivr.net/gh/Saket207/InsureChain@main/docs/demo.mp4"><img src="docs/images/banner.webp" alt="InsureChain: crop insurance that pays by itself. The government dashboard with one active policy." width="100%"></a>
 
 <br><br>
 
@@ -52,9 +52,9 @@ When a drought destroys a crop, a farmer needs money quickly, for food, for loan
 
 <div align="center">
 
-<a href="https://github.com/Saket207/InsureChain/blob/main/docs/demo.mp4"><img src="docs/images/demo-video.webp" alt="Play the InsureChain demo video" width="85%"></a>
+<a href="https://cdn.jsdelivr.net/gh/Saket207/InsureChain@main/docs/demo.mp4"><img src="docs/images/demo-video.webp" alt="Play the InsureChain demo video" width="85%"></a>
 
-*Click the picture to open the video. It is 1 minute 30 seconds long, with voice and captions.*
+*Click the picture to play the video. It is 1 minute 30 seconds long, with voice and captions. You can also [download it](docs/demo.mp4).*
 
 </div>
 
