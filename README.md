@@ -9,7 +9,7 @@
 ![Solidity](https://img.shields.io/badge/Solidity-0.8.24-047857?style=for-the-badge&labelColor=0f1b2d&logo=solidity&logoColor=white)
 ![63 tests](https://img.shields.io/badge/tests-63%20passing-f59e0b?style=for-the-badge&labelColor=0f1b2d)
 
-**[See the whole app in your browser, no setup needed](https://claude.ai/artifact/AGJwh7fmnjfs72GvJH82EF)**
+**[Take the tour of the app: insurechain-app.vercel.app](https://insurechain-app.vercel.app)**
 
 **[Watch the demo](#-demo-video)** &nbsp;·&nbsp; **[See the screens](#-every-screen-explained)** &nbsp;·&nbsp; **[Run it yourself](#-run-it-on-your-computer)** &nbsp;·&nbsp; **[Known limits](#-known-limits)**
 
@@ -430,7 +430,7 @@ We want this page to be honest, so here is what is not finished:
 - **The drought model can be too strict in dry months.** In winter, little rain is normal, but the app can still show a high drought number.
 - **Plant health is simulated** when there is no Planet or Sentinel key.
 - **Not ready for the internet.** The admin button uses a demo password, and the payout simulation has no login check. Emails and deleting an account do need a sign-in.
-- **There is no live website yet.** You can run it on your computer.
+- **The website is a tour, not the live app.** [insurechain-app.vercel.app](https://insurechain-app.vercel.app) shows the video and the real screens. To use the app, run it on your computer.
 
 ### What we would do next
 
