@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "cp docs/demo.mp4 tour/demo.mp4",
+  "outputDirectory": "tour"
+}

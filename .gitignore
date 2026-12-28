@@ -36,3 +36,4 @@ __pycache__/
 venv/
 env/
 .pytest_cache/
+tour/demo.mp4
